@@ -258,7 +258,7 @@ def main():
     tuning_pipeline = Pipeline(steps=[
         ("preprocessor", build_preprocessor(X)[0]),
         ("estimator", RandomForestClassifier(
-            class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=-1
+            class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=1
         )),
     ])
     param_grid = {
