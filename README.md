@@ -6,7 +6,7 @@
 
 ## Project status
 
-This repository contains the reproducible Task 02 pipeline. The earlier synthetic-data experiment is retained only as historical context in Git history; it is **not** used as the final experiment. Run the current pipeline to generate the final dataset audit, model metrics, classification reports, confusion matrices, and HTML results page.
+This repository contains the reproducible Task 02 pipeline. Run the current pipeline to generate the dataset audit, model metrics, measured training times, classification reports, confusion matrices, qualitative model comparison, Random Forest GridSearchCV results, and HTML results page. No performance numbers are hard-coded or fabricated; results are calculated from the downloaded dataset when the pipeline runs.
 
 ## Dataset and provenance
 
@@ -54,17 +54,23 @@ python model_pipeline.py
 ## Generated outputs
 
 - `reports/dataset_audit.json`: row counts, duplicates, missingness, class counts, sample and split sizes.
-- `reports/model_comparison.csv`: accuracy, precision, recall and F1-score.
+- `reports/model_comparison.csv`: measured training time, accuracy, precision, recall and F1-score.
+- `reports/model_qualitative_comparison.csv`: advantages and limitations for all six model variants.
+- `reports/grid_search_results.json`: best Random Forest parameters, cross-validation F1, held-out test metrics, and tuning time.
 - `reports/classification_reports.txt`: per-class classification reports.
 - `reports/*_confusion_matrix.png`: confusion matrices for each model.
-- `reports/task02_results.html`: automatically generated results page.
-- `reports/Task_02_Submission_Report.pdf`: generated PDF report (created by `generate_report.py` after the model run).
+- `reports/task02_results.html`: automatically generated results page with metrics, training times, qualitative comparison, and GridSearchCV results.
+- `reports/Task_02_Submission_Report.pdf`: generated PDF report (created by `generate_report.py` after the model run), including training-time comparison, advantages/limitations, and the tuning summary.
 - `reports/task02_submission_bundle.zip` or the Colab-downloaded `Task_02_Submission_Bundle.zip`: packaged outputs.
 - `reports/*_pipeline.joblib`: fitted preprocessing/model pipelines.
 
+## Model comparison and hyperparameter tuning
+
+The six required model variants are evaluated on the same stratified held-out test set. Training time is measured around each pipeline's `fit()` call on the current runtime, so it will vary with hardware and package versions. The comparison CSV and report include accuracy, precision, recall, F1-score, training time, plus qualitative advantages and limitations. A 3-fold `GridSearchCV` tunes a small Random Forest parameter grid using only the training split; the held-out test set is used only for the final tuned-model evaluation. The tuning output is saved in `reports/grid_search_results.json`.
+
 ## Reproducibility
 
-Random seed: `42`. The held-out test set is stratified. Preprocessing is fitted within each model pipeline using training data only, preventing test-set leakage.
+Random seed: `42`. The held-out test set is stratified. Preprocessing is fitted within each model pipeline using training data only, preventing test-set leakage. The hyperparameter search also uses only training data for cross-validation.
 
 ## Important assignment note
 
