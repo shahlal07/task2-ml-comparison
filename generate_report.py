@@ -166,7 +166,7 @@ for index, model_name in enumerate(results.index):
 
 story += [
     PageBreak(),
-    Paragraph("6. Limitations and Responsible Use", styles["SectionTitle"]),
+    Paragraph("8. Limitations and Responsible Use", styles["SectionTitle"]),
     Paragraph(
         "The target is based on survey self-report and is not a clinical diagnosis. The modeling sample "
         "is a fixed stratified subset of the cleaned dataset to keep KNN and SVM training feasible in a "
@@ -175,7 +175,7 @@ story += [
         "its output at 0.5, rather than a standard classification algorithm.",
         styles["SmallBody"]
     ),
-    Paragraph("7. Conclusion", styles["SectionTitle"]),
+    Paragraph("9. Conclusion", styles["SectionTitle"]),
     Paragraph(
         f"The pipeline completed preprocessing, trained six model variants, and evaluated them using "
         f"accuracy, precision, recall, and F1-score. {best} achieved the highest F1-score in this run. "
