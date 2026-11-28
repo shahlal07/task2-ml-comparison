@@ -285,7 +285,7 @@ img{{max-width:620px;width:100%;height:auto;display:block;margin:10px 0 28px}}</
 <p><b>Best model by F1-score:</b> {best_model}</p>
 <table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead>
 <tbody>{html_rows}</tbody></table>
-<div class="note"><b>Interpretation:</b> This dataset is based on survey responses and the target indicates a respondent's reported history of heart attack. It is an educational classification exercise, not a clinical diagnostic tool. The model comparison uses a fixed stratified sample of the cleaned dataset because kernel SVM and KNN are computationally expensive on the full survey dataset.</div>
+<div class="note"><b>Interpretation:</b> This dataset is based on survey responses and the target indicates a respondent's reported history of heart attack. It is an educational classification exercise, not a clinical diagnostic tool. The model comparison uses a fixed stratified sample of the cleaned dataset because SVM and KNN are computationally expensive on the full survey dataset.</div>
 <h2>Confusion Matrices</h2>
 {''.join(f'<h3>{name}</h3><img src="{name.lower().replace(" ","_").replace("(","").replace(")","")}_confusion_matrix.png" alt="Confusion matrix for {name}">' for name in models)}
 <p><b>Dataset source:</b> <a href="https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease">Kaggle — Personal Key Indicators of Heart Disease</a></p>
