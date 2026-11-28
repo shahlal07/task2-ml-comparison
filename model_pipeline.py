@@ -269,6 +269,12 @@ def main():
         "</tr>"
         for name, row in results_df[["Accuracy", "Precision", "Recall", "F1 Score"]].iterrows()
     )
+    image_tags = "".join(
+        "<h3>" + name + "</h3><img src=\"" +
+        name.lower().replace(" ", "_").replace("(", "").replace(")", "") +
+        "_confusion_matrix.png\" alt=\"Confusion matrix for " + name + "\">"
+        for name in models
+    )
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Devixo Task 02 Results</title>
 <style>body{{font:16px/1.6 Arial,sans-serif;max-width:1000px;margin:40px auto;padding:0 20px;color:#24313a}}
@@ -280,14 +286,14 @@ img{{max-width:620px;width:100%;height:auto;display:block;margin:10px 0 28px}}</
 <h2>Build and Compare Machine Learning Models</h2>
 <p><b>Student:</b> Shahlal Jaffir</p>
 <p><b>Dataset:</b> Kaggle Personal Key Indicators of Heart Disease (2022)</p>
-<p><b>Unique usable rows after duplicate removal:</b> {audit["rows_after_target_validation_and_duplicate_removal"]:,}</p>
+<p><b>Unique usable rows after duplicate removal:</b> {audit['rows_after_target_validation_and_duplicate_removal']:,}</p>
 <p><b>Rows sampled for model comparison:</b> {len(sample_df):,} ({len(X_train):,} train / {len(X_test):,} test)</p>
 <p><b>Best model by F1-score:</b> {best_model}</p>
 <table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead>
 <tbody>{html_rows}</tbody></table>
 <div class="note"><b>Interpretation:</b> This dataset is based on survey responses and the target indicates a respondent's reported history of heart attack. It is an educational classification exercise, not a clinical diagnostic tool. The model comparison uses a fixed stratified sample of the cleaned dataset because SVM and KNN are computationally expensive on the full survey dataset.</div>
 <h2>Confusion Matrices</h2>
-{''.join(f'<h3>{name}</h3><img src="{name.lower().replace(" ","_").replace("(","").replace(")","")}_confusion_matrix.png" alt="Confusion matrix for {name}">' for name in models)}
+{image_tags}
 <p><b>Dataset source:</b> <a href="https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease">Kaggle — Personal Key Indicators of Heart Disease</a></p>
 </body></html>"""
     (REPORTS / "task02_results.html").write_text(html, encoding="utf-8")
