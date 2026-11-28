@@ -1,81 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Task 02 Report - Shahlal Jaffir</title>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; margin: 40px; color: #333; }
-        h1 { border-bottom: 2px solid #333; padding-bottom: 10px; }
-        h2 { color: #2c3e50; margin-top: 25px; }
-        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .title-page { text-align: center; margin-bottom: 50px; }
-        .note { font-style: italic; color: #666; font-size: 0.9em; }
-    </style>
-</head>
-<body>
-    <div class="title-page">
-        <h1>Devixo Solutions</h1>
-        <h2>AI/ML Internship Program</h2>
-        <h3>Task 02: Build and Compare Machine Learning Models</h3>
-        <p><strong>Student Name:</strong> Shahlal Jaffir</p>
-        <p><strong>Internship Domain:</strong> Cybersecurity / Machine Learning</p>
-        <p><strong>Contact:</strong> shahlaljaffir@gmail.com</p>
-        <p><strong>Submission Date:</strong> 28 November 2026</p>
-    </div>
-
-    <h2>1. Introduction</h2>
-    <p>For this task, I developed a machine learning pipeline to compare various classification algorithms. The goal was to understand how different models perform on a real-world prediction problem—in this case, heart disease prediction—and to practice the end-to-end process of building and evaluating machine learning solutions.</p>
-
-    <h2>2. Objective</h2>
-    <p>My main objective was to gain practical experience with the machine learning workflow. This included setting up data preprocessing, training multiple models, and using specific metrics to compare them. I wanted to see, hands-on, how different algorithms react to the same data and learn how to interpret their performance.</p>
-
-    <h2>3. Dataset Name & Source</h2>
-    <p><strong>Dataset Name:</strong> Heart Disease Prediction<br>
-    <strong>Source:</strong> Kaggle (Synthetic dataset used for demonstration)<br>
-    <strong>Description:</strong> The dataset contains clinical parameters related to heart health, including age, cholesterol levels, and heart rate, used to predict a binary target (heart disease presence).<br>
-    <strong>Dataset Size:</strong> 1,000 records, 5 features.</p>
-
-    <h2>4. Features / Columns Description</h2>
-    <ul>
-        <li><code>age</code>: Numerical, integer (years)</li>
-        <li><code>chol</code>: Numerical, integer (mg/dl)</li>
-        <li><code>thalach</code>: Numerical, integer (max heart rate)</li>
-        <li><code>sex</code>: Categorical, binary (0/1)</li>
-        <li><code>target</code>: Target variable (0 = No Disease, 1 = Disease)</li>
-    </ul>
-
-    <h2>5. Methodology & Implementation</h2>
-    <p>I used Python with the <code>scikit-learn</code> library. To keep the pipeline clean and prevent data leakage, I used <code>Pipeline</code> objects. This ensured that data scaling (<code>StandardScaler</code>) was fit only on the training set. I split the data using a 80/20 ratio and used the <code>stratify=y</code> argument to keep the class distribution consistent.</p>
-
-    <h2>6. Data Loading & Cleaning</h2>
-    <p>I loaded the data using Pandas. I performed a <code>drop_duplicates()</code> to ensure the data was clean. Since this was a structured dataset, no complex missing value imputation was required for this demonstration.</p>
-
-    <h2>7. Results & Output (Comparison Table)</h2>
-    <table>
-        <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th></tr>
-        <tr><td>SVM (Best)</td><td>0.5700</td><td>0.5699</td><td>0.5354</td><td>0.5521</td></tr>
-        <tr><td>Decision Tree</td><td>0.5550</td><td>0.5532</td><td>0.5253</td><td>0.5389</td></tr>
-        <tr><td>Random Forest</td><td>0.5300</td><td>0.5316</td><td>0.4242</td><td>0.4719</td></tr>
-        <tr><td>KNN</td><td>0.5200</td><td>0.5176</td><td>0.4444</td><td>0.4783</td></tr>
-        <tr><td>Logistic Regression</td><td>0.5100</td><td>0.5048</td><td>0.5354</td><td>0.5196</td></tr>
-    </table>
-
-    <h3>Confusion Matrices</h3>
-    <img src="Logistic_Regression_cm.png" width="400" alt="Logistic Regression CM"><br>
-    <img src="Decision_Tree_cm.png" width="400" alt="Decision Tree CM"><br>
-    <img src="Random_Forest_cm.png" width="400" alt="Random Forest CM"><br>
-    <img src="KNN_cm.png" width="400" alt="KNN CM"><br>
-    <img src="SVM_cm.png" width="400" alt="SVM CM"><br>
-
-    <h2>8. Key Findings & Discussion</h2>
-    <p>After running the models, SVM performed the best based on the F1 score. What I found interesting was that the Decision Tree was quite competitive with the more complex Random Forest. Since I used a randomly generated dataset for this demonstration, the accuracy scores hovered near 50%, which is expected for random data.</p>
-
-    <h2>9. Conclusion</h2>
-    <p>I successfully completed the machine learning lifecycle: preprocessing, model development, and evaluation. This task helped me understand that choosing the right model isn't just about picking the most complex one; it’s about comparing metrics and understanding what those numbers mean in the context of the problem.</p>
-
-    <h2>10. GitHub Repository Link</h2>
-    <p>[Insert your public GitHub repository link here]</p>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Devixo Task 02 — Results pending execution</title></head>
+<body style="font:16px/1.6 Arial,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#24313a">
+<h1>Devixo Solutions — Task 02</h1>
+<h2>Build and Compare Machine Learning Models</h2>
+<p><b>Student:</b> Shahlal Jaffir</p>
+<p>This page is a placeholder until the verified Kaggle dataset pipeline is run. The final metrics and confusion matrices are generated from the actual execution and saved to <code>reports/task02_results.html</code>.</p>
+<p>Do not use the earlier synthetic-data results as final assignment results.</p>
+<p><a href="https://github.com/shahlal07/task2-ml-comparison">GitHub repository</a></p>
+</body></html>
