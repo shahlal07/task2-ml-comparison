@@ -14,6 +14,7 @@ in a Colab runtime. All reported metrics are computed from a held-out test split
 from __future__ import annotations
 
 import json
+import time
 import warnings
 from pathlib import Path
 
@@ -31,7 +32,7 @@ from sklearn.metrics import (
     accuracy_score, classification_report, confusion_matrix,
     f1_score, precision_score, recall_score
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -201,7 +202,9 @@ def main():
             ("preprocessor", model_preprocessor),
             ("estimator", estimator),
         ])
+        fit_started = time.perf_counter()
         model.fit(X_train, y_train)
+        training_seconds = time.perf_counter() - fit_started
 
         raw_predictions = model.predict(X_test)
         if name == "Linear Regression (Baseline)":
@@ -210,6 +213,7 @@ def main():
             predictions = np.asarray(raw_predictions).astype(int)
 
         results[name] = {
+            "Training Time (s)": training_seconds,
             "Accuracy": accuracy_score(y_test, predictions),
             "Precision": precision_score(y_test, predictions, zero_division=0),
             "Recall": recall_score(y_test, predictions, zero_division=0),
@@ -240,8 +244,56 @@ def main():
         # Persist fitted pipelines for reproducibility and later inspection.
         joblib.dump(model, REPORTS / f"{safe_name}_pipeline.joblib")
 
+    # Qualitative comparison used in the report and HTML results page.
+    qualitative = {
+        "Linear Regression (Baseline)": ("Simple, fast reference point.", "A regressor rather than a classifier; thresholding at 0.5 is not a calibrated classification rule."),
+        "Logistic Regression": ("Interpretable linear classifier; efficient and supports class weighting.", "Linear decision boundary may miss nonlinear relationships; precision can be low on an imbalanced target."),
+        "Decision Tree": ("Captures nonlinear rules and is relatively easy to explain.", "Can overfit and may be unstable to small changes in the data."),
+        "Random Forest": ("Ensemble captures nonlinear interactions and reduces variance.", "Less interpretable and more resource-intensive; minority-class recall may remain limited."),
+        "KNN": ("Simple, non-parametric method that captures local patterns.", "Prediction can be slow; sensitive to scaling, class imbalance, and neighborhood choice."),
+        "SVM (Linear)": ("Effective high-dimensional linear classifier; supports class weighting.", "May underfit nonlinear patterns and can be sensitive to regularization and feature scaling."),
+    }
+
+    # Bonus: modest Random Forest grid search on training data only.
+    tuning_pipeline = Pipeline(steps=[
+        ("preprocessor", build_preprocessor(X)[0]),
+        ("estimator", RandomForestClassifier(
+            class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=-1
+        )),
+    ])
+    param_grid = {
+        "estimator__n_estimators": [100, 150],
+        "estimator__max_depth": [None, 12],
+    }
+    grid_started = time.perf_counter()
+    grid = GridSearchCV(
+        tuning_pipeline, param_grid=param_grid, scoring="f1", cv=3,
+        n_jobs=-1, refit=True, verbose=1
+    )
+    grid.fit(X_train, y_train)
+    tuning_seconds = time.perf_counter() - grid_started
+    tuned_predictions = grid.best_estimator_.predict(X_test)
+    tuning_results = {
+        "best_parameters": grid.best_params_,
+        "best_mean_cv_f1": float(grid.best_score_),
+        "test_accuracy": float(accuracy_score(y_test, tuned_predictions)),
+        "test_precision": float(precision_score(y_test, tuned_predictions, zero_division=0)),
+        "test_recall": float(recall_score(y_test, tuned_predictions, zero_division=0)),
+        "test_f1_score": float(f1_score(y_test, tuned_predictions, zero_division=0)),
+        "grid_search_training_time_seconds": float(tuning_seconds),
+        "selection_metric": "F1-score; cross-validation on training split only",
+    }
+    (REPORTS / "grid_search_results.json").write_text(
+        json.dumps(tuning_results, indent=2), encoding="utf-8"
+    )
+    joblib.dump(grid.best_estimator_, REPORTS / "random_forest_tuned_pipeline.joblib")
+
     results_df = pd.DataFrame(results).T.sort_values("F1 Score", ascending=False)
     results_df.to_csv(REPORTS / "model_comparison.csv", index_label="Model")
+    qualitative_df = pd.DataFrame.from_dict(
+        qualitative, orient="index", columns=["Advantages", "Limitations"]
+    )
+    qualitative_df.to_csv(REPORTS / "model_qualitative_comparison.csv", index_label="Model")
 
     audit.update({
         "sample_rows_used_for_modeling": int(len(sample_df)),
@@ -267,7 +319,11 @@ def main():
         "<tr><td>" + name + "</td>" +
         "".join(f"<td>{value:.4f}</td>" for value in row) +
         "</tr>"
-        for name, row in results_df[["Accuracy", "Precision", "Recall", "F1 Score"]].iterrows()
+        for name, row in results_df[["Training Time (s)", "Accuracy", "Precision", "Recall", "F1 Score"]].iterrows()
+    )
+    qualitative_rows = "".join(
+        f"<tr><td>{name}</td><td>{advantages}</td><td>{limitations}</td></tr>"
+        for name, (advantages, limitations) in qualitative.items()
     )
     image_tags = "".join(
         "<h3>" + name + "</h3><img src=\"" +
@@ -289,8 +345,10 @@ img{{max-width:620px;width:100%;height:auto;display:block;margin:10px 0 28px}}</
 <p><b>Unique usable rows after duplicate removal:</b> {audit['rows_after_target_validation_and_duplicate_removal']:,}</p>
 <p><b>Rows sampled for model comparison:</b> {len(sample_df):,} ({len(X_train):,} train / {len(X_test):,} test)</p>
 <p><b>Best model by F1-score:</b> {best_model}</p>
-<table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead>
+<table><thead><tr><th>Model</th><th>Training time (s)</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead>
 <tbody>{html_rows}</tbody></table>
+<h2>Advantages and Limitations</h2><table><thead><tr><th>Model</th><th>Advantages</th><th>Limitations</th></tr></thead><tbody>{qualitative_rows}</tbody></table>
+<h2>Bonus: GridSearchCV</h2><p>Best parameters: {tuning_results['best_parameters']}</p><p>Best mean CV F1: {tuning_results['best_mean_cv_f1']:.4f}; tuned test F1: {tuning_results['test_f1_score']:.4f}; tuning time: {tuning_results['grid_search_training_time_seconds']:.2f} seconds.</p>
 <div class="note"><b>Interpretation:</b> This dataset is based on survey responses and the target indicates a respondent's reported history of heart attack. It is an educational classification exercise, not a clinical diagnostic tool. The model comparison uses a fixed stratified sample of the cleaned dataset because SVM and KNN are computationally expensive on the full survey dataset.</div>
 <h2>Confusion Matrices</h2>
 {image_tags}
@@ -303,6 +361,8 @@ img{{max-width:620px;width:100%;height:auto;display:block;margin:10px 0 28px}}</
     print("\nMODEL COMPARISON (sorted by F1-score)")
     print(results_df.round(4).to_string())
     print(f"\nBest model by F1-score: {best_model}")
+    print("\nGRID SEARCH RESULTS")
+    print(json.dumps(tuning_results, indent=2))
     print(f"\nAll outputs saved in: {REPORTS}")
 
 
