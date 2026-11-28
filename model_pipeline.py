@@ -188,7 +188,7 @@ def main():
         X, y, test_size=0.20, random_state=RANDOM_STATE, stratify=y
     )
 
-    preprocessor, numeric_cols, categorical_cols = build_preprocessor(X)
+    _, numeric_cols, categorical_cols = build_preprocessor(X)
     models = make_models()
 
     results = {}
@@ -196,8 +196,9 @@ def main():
     confusion_matrices = {}
 
     for name, estimator in models.items():
+        model_preprocessor, _, _ = build_preprocessor(X)
         model = Pipeline(steps=[
-            ("preprocessor", preprocessor),
+            ("preprocessor", model_preprocessor),
             ("estimator", estimator),
         ])
         model.fit(X_train, y_train)
@@ -263,8 +264,10 @@ def main():
 
     best_model = results_df["F1 Score"].idxmax()
     html_rows = "".join(
-        "<tr>" + "".join(f"<td>{value:.4f}</td>" for value in row) + "</tr>"
-        for row in results_df[["Accuracy", "Precision", "Recall", "F1 Score"]].itertuples(index=False, name=None)
+        "<tr><td>" + name + "</td>" +
+        "".join(f"<td>{value:.4f}</td>" for value in row) +
+        "</tr>"
+        for name, row in results_df[["Accuracy", "Precision", "Recall", "F1 Score"]].iterrows()
     )
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Devixo Task 02 Results</title>
@@ -277,11 +280,11 @@ img{{max-width:620px;width:100%;height:auto;display:block;margin:10px 0 28px}}</
 <h2>Build and Compare Machine Learning Models</h2>
 <p><b>Student:</b> Shahlal Jaffir</p>
 <p><b>Dataset:</b> Kaggle Personal Key Indicators of Heart Disease (2022)</p>
-<p><b>Unique usable rows after duplicate removal:</b> {rows_after:,}</p>
+<p><b>Unique usable rows after duplicate removal:</b> {audit["rows_after_target_validation_and_duplicate_removal"]:,}</p>
 <p><b>Rows sampled for model comparison:</b> {len(sample_df):,} ({len(X_train):,} train / {len(X_test):,} test)</p>
 <p><b>Best model by F1-score:</b> {best_model}</p>
 <table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead>
-<tbody>{''.join(f'<tr><td>{idx}</td>{row}</tr>' for idx,row in zip(results_df.index, html_rows.split('</tr>')[:-1]))}</tbody></table>
+<tbody>{html_rows}</tbody></table>
 <div class="note"><b>Interpretation:</b> This dataset is based on survey responses and the target indicates a respondent's reported history of heart attack. It is an educational classification exercise, not a clinical diagnostic tool. The model comparison uses a fixed stratified sample of the cleaned dataset because kernel SVM and KNN are computationally expensive on the full survey dataset.</div>
 <h2>Confusion Matrices</h2>
 {''.join(f'<h3>{name}</h3><img src="{name.lower().replace(" ","_").replace("(","").replace(")","")}_confusion_matrix.png" alt="Confusion matrix for {name}">' for name in models)}
