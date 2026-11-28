@@ -1,0 +1,22 @@
+name: Validate project files
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  syntax-and-notebook-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python sources
+        run: python -m py_compile model_pipeline.py generate_report.py
+      - name: Validate notebook JSON
+        run: python -c "import json; json.load(open('notebooks/Task_02_ML_Comparison.ipynb', encoding='utf-8')); print('Notebook JSON is valid')"
