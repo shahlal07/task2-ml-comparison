@@ -42,7 +42,7 @@ The full cleaned dataset is audited. A reproducible stratified sample of up to 1
 2. Open the notebook `notebooks/Task_02_ML_Comparison.ipynb` from this repository, or clone the repository in a new notebook.
 3. Run all cells. KaggleHub downloads the public dataset.
 4. Wait for all six models and plots to finish.
-5. Download the `reports/` directory, including `dataset_audit.json`, `model_comparison.csv`, `classification_reports.txt`, `task02_results.html`, and the confusion-matrix PNGs.
+5. Run the final notebook cell to generate `Task_02_Submission_Report.pdf` and download the complete results bundle. The bundle includes `dataset_audit.json`, `model_comparison.csv`, `classification_reports.txt`, `task02_results.html`, the PDF report, and all confusion-matrix PNGs.
 
 ## Local setup
 
@@ -58,6 +58,8 @@ python model_pipeline.py
 - `reports/classification_reports.txt`: per-class classification reports.
 - `reports/*_confusion_matrix.png`: confusion matrices for each model.
 - `reports/task02_results.html`: automatically generated results page.
+- `reports/Task_02_Submission_Report.pdf`: generated PDF report (created by `generate_report.py` after the model run).
+- `reports/task02_submission_bundle.zip` or the Colab-downloaded `Task_02_Submission_Bundle.zip`: packaged outputs.
 - `reports/*_pipeline.joblib`: fitted preprocessing/model pipelines.
 
 ## Reproducibility
