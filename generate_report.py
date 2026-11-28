@@ -16,6 +16,10 @@ REPORTS = ROOT / "reports"
 audit = json.loads((REPORTS / "dataset_audit.json").read_text(encoding="utf-8"))
 results = pd.read_csv(REPORTS / "model_comparison.csv", index_col=0)
 results = results.sort_values("F1 Score", ascending=False)
+qualitative_path = REPORTS / "model_qualitative_comparison.csv"
+qualitative = pd.read_csv(qualitative_path, index_col=0) if qualitative_path.exists() else pd.DataFrame()
+tuning_path = REPORTS / "grid_search_results.json"
+tuning = json.loads(tuning_path.read_text(encoding="utf-8")) if tuning_path.exists() else None
 
 styles = getSampleStyleSheet()
 styles.add(ParagraphStyle(
@@ -99,6 +103,7 @@ story = [
 
 table = [[
     Paragraph("<b>Model</b>", styles["SmallCell"]),
+    Paragraph("<b>Train (s)</b>", styles["SmallCell"]),
     Paragraph("<b>Accuracy</b>", styles["SmallCell"]),
     Paragraph("<b>Precision</b>", styles["SmallCell"]),
     Paragraph("<b>Recall</b>", styles["SmallCell"]),
@@ -107,11 +112,12 @@ table = [[
 for model_name, row in results.iterrows():
     table.append([
         Paragraph(str(model_name), styles["SmallCell"]),
+        Paragraph(f"{row['Training Time (s)']:.3f}" if "Training Time (s)" in row else "N/A", styles["SmallCell"]),
         *[Paragraph(f"{row[col]:.4f}", styles["SmallCell"])
           for col in ["Accuracy", "Precision", "Recall", "F1 Score"]]
     ])
 
-tbl = Table(table, colWidths=[58*mm, 25*mm, 25*mm, 25*mm, 25*mm], repeatRows=1)
+tbl = Table(table, colWidths=[52*mm, 22*mm, 22*mm, 22*mm, 22*mm, 22*mm], repeatRows=1)
 tbl.setStyle(TableStyle([
     ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#17324D")),
     ("TEXTCOLOR", (0,0), (-1,0), colors.white),
@@ -133,8 +139,18 @@ story += [
         "on the held-out test sample; it does not establish clinical usefulness or causal relationships.",
         styles["SmallBody"]
     ),
-    Paragraph("5. Confusion Matrices", styles["SectionTitle"])
+    Paragraph("5. Model Advantages and Limitations", styles["SectionTitle"])
 ]
+if not qualitative.empty:
+    q_table = [[Paragraph("<b>Model</b>", styles["SmallCell"]), Paragraph("<b>Advantages</b>", styles["SmallCell"]), Paragraph("<b>Limitations</b>", styles["SmallCell"])]]
+    for model_name, row in qualitative.iterrows():
+        q_table.append([Paragraph(str(model_name), styles["SmallCell"]), Paragraph(str(row["Advantages"]), styles["SmallCell"]), Paragraph(str(row["Limitations"]), styles["SmallCell"])])
+    q_tbl = Table(q_table, colWidths=[42*mm, 64*mm, 64*mm], repeatRows=1)
+    q_tbl.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#17324D")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),0.4,colors.HexColor("#CFD9E0")),("VALIGN",(0,0),(-1,-1),"TOP"),("FONTSIZE",(0,0),(-1,-1),7)]))
+    story.append(q_tbl)
+if tuning:
+    story += [Paragraph("6. Bonus: Hyperparameter Tuning (GridSearchCV)", styles["SectionTitle"]), Paragraph(f"Random Forest was tuned using 3-fold cross-validation on the training split only. Best parameters: {tuning['best_parameters']}. Best mean CV F1-score: {tuning['best_mean_cv_f1']:.4f}. Held-out test F1-score after tuning: {tuning['test_f1_score']:.4f}. Grid-search time: {tuning['grid_search_training_time_seconds']:.2f} seconds.", styles["SmallBody"])]
+story.append(Paragraph("7. Confusion Matrices", styles["SectionTitle"]))
 
 for index, model_name in enumerate(results.index):
     safe = str(model_name).lower().replace(" ", "_").replace("(", "").replace(")", "")
